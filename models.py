@@ -1,11 +1,11 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, JSON, Text, Enum
+from sqlalchemy import Column, Integer, String, ForeignKey, JSON, Text, Enum
 from sqlalchemy.orm import relationship
 from database import Base
 import enum
 
 class RoleEnum(str, enum.Enum):
-    admin = "admin"
-    user = "user"
+    ADMIN = "ADMIN"
+    USER = "USER"
 
 class User(Base):
     __tablename__ = "users"
@@ -14,7 +14,7 @@ class User(Base):
     name = Column(String, nullable=False)
     email = Column(String, unique=True, index=True, nullable=False)
     password = Column(String, nullable=False)
-    role = Column(Enum(RoleEnum), default=RoleEnum.user)
+    role = Column(Enum(RoleEnum), default=RoleEnum.USER)
 
     responses = relationship("FormResponse", back_populates="user")
 
@@ -25,8 +25,6 @@ class Form(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
-    # fields stored as JSON list:
-    # [{"field_name": "Age", "field_type": "number", "required": true}, ...]
     fields = Column(JSON, nullable=False, default=[])
     created_by = Column(Integer, ForeignKey("users.id"))
 
@@ -40,7 +38,6 @@ class FormResponse(Base):
     id = Column(Integer, primary_key=True, index=True)
     form_id = Column(Integer, ForeignKey("forms.id"))
     user_id = Column(Integer, ForeignKey("users.id"))
-    # answers stored as JSON: {"field_name": "value", ...}
     answers = Column(JSON, nullable=False)
 
     form = relationship("Form", back_populates="responses")

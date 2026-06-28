@@ -3,8 +3,13 @@ from typing import List, Optional, Any, Dict
 from enum import Enum
 
 class RoleEnum(str, Enum):
-    admin = "admin"
-    user = "user"
+    ADMIN = "ADMIN"
+    USER = "USER"
+
+class FieldTypeEnum(str, Enum):
+    text = "text"
+    number = "number"
+    email = "email"
 
 # ─── USER SCHEMAS ───────────────────────────────────────────
 
@@ -12,7 +17,7 @@ class UserCreate(BaseModel):
     name: str
     email: EmailStr
     password: str
-    role: RoleEnum = RoleEnum.user
+    role: RoleEnum = RoleEnum.USER
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -27,19 +32,12 @@ class UserOut(BaseModel):
     class Config:
         from_attributes = True
 
-# ─── FORM FIELD SCHEMA ──────────────────────────────────────
-
-class FieldTypeEnum(str, Enum):
-    text = "text"
-    number = "number"
-    email = "email"
+# ─── FORM SCHEMAS ───────────────────────────────────────────
 
 class FormField(BaseModel):
-    field_name: str
-    field_type: FieldTypeEnum
+    name: str           # test uses "name" not "field_name"
+    type: FieldTypeEnum
     required: bool = False
-
-# ─── FORM SCHEMAS ───────────────────────────────────────────
 
 class FormCreate(BaseModel):
     title: str
@@ -63,14 +61,11 @@ class FormOut(BaseModel):
 
 # ─── RESPONSE SCHEMAS ───────────────────────────────────────
 
-class ResponseCreate(BaseModel):
-    form_id: int
-    answers: Dict[str, Any]   # {"field_name": "value"}
-
 class ResponseOut(BaseModel):
     id: int
     form_id: int
     user_id: int
+    user_email: str       # test checks user_email
     answers: Dict[str, Any]
 
     class Config:
